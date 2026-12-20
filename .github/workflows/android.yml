@@ -25,7 +25,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project
-        run: unzip -q PocketAnalyzerAndroid_Project.zip -d project
+        run: unzip -q PocketAnalyzerV2_Project.zip -d project
 
       - name: Find project folder
         id: project
