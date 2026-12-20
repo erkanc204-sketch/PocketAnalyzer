@@ -27,11 +27,31 @@ jobs:
       - name: Extract project
         run: unzip -q PocketAnalyzerAndroid_Project.zip -d project
 
+      - name: Find project folder
+        id: project
+        run: |
+          SETTINGS=$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "Gradle project settings file not found"
+            exit 1
+          fi
+          echo "dir=$(dirname "$SETTINGS")" >> "$GITHUB_OUTPUT"
+
       - name: Build APK
-        run: gradle -p project assembleDebug
+        run: gradle -p "${{ steps.project.outputs.dir }}" assembleDebug
+
+      - name: Find APK
+        id: apk
+        run: |
+          APK=$(find "${{ steps.project.outputs.dir }}" -type f -name app-debug.apk | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "APK file not found"
+            exit 1
+          fi
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PocketAnalyzer-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ steps.apk.outputs.path }}
